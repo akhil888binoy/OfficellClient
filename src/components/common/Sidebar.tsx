@@ -3,7 +3,7 @@ import { VscAccount } from "react-icons/vsc";
 import { RiBuilding2Line } from "react-icons/ri";
 import { BiMessageDetail } from "react-icons/bi";
 import { Bell, LogOut, Settings } from 'lucide-react';
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import axios from 'axios';
 
 import useVentStore from "../../store/ventStore";
@@ -118,40 +118,40 @@ export const Sidebar = () => {
 
             {/* Feed */}
             <li>
-              <a
-                href="/feed"
+              <Link
+                to="/feed"
                 className={`flex items-center p-2 rounded-lg hover:bg-gray-700
                 ${page.pathname === "/feed" ? "bg-gray-50 text-gray-950" : "text-white"}`}
               >
                 <BiMessageDetail className="text-[22px]" />
                 <span className="ml-3 text-[18px] font-light">Feed</span>
-              </a>
+              </Link>
             </li>
 
             {/* Companies */}
             <li>
-              <a
-                href="/companies"
+              <Link
+                to="/companies"
                 className={`flex items-center p-2 rounded-lg hover:bg-gray-700
                 ${page.pathname === "/companies" ? "bg-gray-50 text-gray-950" : "text-white"}`}
               >
                 <RiBuilding2Line className="text-[22px]" />
                 <span className="ml-3 text-[18px] font-light">Companies</span>
-              </a>
+              </Link>
             </li>
 
             {/* Profile */}
-            <li><a href="/notifications" className={`flex items-center rounded-lg p-2 hover:bg-gray-700 ${page.pathname === '/notifications' ? 'bg-gray-50 text-gray-950' : 'text-white'}`}><Bell className="size-[22px]" /><span className="ml-3 text-[18px] font-light">Notifications</span>{unread > 0 && <span className="ml-auto rounded-full bg-white px-2 text-xs text-gray-950">{unread > 99 ? '99+' : unread}</span>}</a></li>
-            <li><a href="/settings" className={`flex items-center rounded-lg p-2 hover:bg-gray-700 ${page.pathname === '/settings' ? 'bg-gray-50 text-gray-950' : 'text-white'}`}><Settings className="size-[22px]" /><span className="ml-3 text-[18px] font-light">Settings</span></a></li>
+            <li><Link to="/notifications" className={`flex items-center rounded-lg p-2 hover:bg-gray-700 ${page.pathname === '/notifications' ? 'bg-gray-50 text-gray-950' : 'text-white'}`}><Bell className="size-[22px]" /><span className="ml-3 text-[18px] font-light">Notifications</span>{unread > 0 && <span className="ml-auto rounded-full bg-white px-2 text-xs text-gray-950">{unread > 99 ? '99+' : unread}</span>}</Link></li>
+            <li><Link to="/settings" className={`flex items-center rounded-lg p-2 hover:bg-gray-700 ${page.pathname === '/settings' ? 'bg-gray-50 text-gray-950' : 'text-white'}`}><Settings className="size-[22px]" /><span className="ml-3 text-[18px] font-light">Settings</span></Link></li>
             <li>
-              <a
-                href="/profile"
+              <Link
+                to="/profile"
                 className={`flex items-center p-2 rounded-lg hover:bg-gray-700
                 ${page.pathname === "/profile" ? "bg-gray-50 text-gray-950" : "text-white"}`}
               >
                 <VscAccount className="text-[22px]" />
                 <span className="ml-3 text-[18px] font-light">Profile</span>
-              </a>
+              </Link>
             </li>
           </ul>
 

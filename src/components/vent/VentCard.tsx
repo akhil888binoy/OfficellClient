@@ -185,6 +185,7 @@ useEffect(() => {
           <div key={item.id} className={`relative min-w-0 overflow-hidden ${media.length === 3 && index === 2 ? 'col-span-2' : ''}`}>
             {item.type === "IMAGE" && (
               <img
+                loading="lazy"
                 src={item.url}
                 alt={media.length === 1 ? 'Post photo' : `Post photo ${index + 1}`}
                 className={media.length === 1 ? 'max-h-[480px] w-full bg-gray-900 object-contain' : media.length === 3 && index === 2 ? 'aspect-[2/1] w-full object-cover' : 'aspect-square w-full object-cover'}
@@ -193,6 +194,7 @@ useEffect(() => {
             {item.type === "VIDEO" && (
               <video
                 controls
+                preload="metadata"
                 className="max-h-[480px] w-full"
               >
                 <source src={item.url} type="video/mp4" />

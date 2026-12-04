@@ -20,7 +20,7 @@ export default function LoginPage() {
           <p className="mt-5 max-w-lg text-sm leading-6 text-gray-400 sm:text-base sm:leading-7">Read what people say about the workplace behind the job ad. Share what you wish you’d known before your first day.</p>
         </section>
 
-        <section className="w-full rounded-2xl border border-gray-800 bg-gray-900 p-6 sm:p-8" aria-labelledby="login-title">
+        <section className="w-full rounded-2xl border border-gray-800 p-6 sm:p-8" aria-labelledby="login-title">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-gray-500">Welcome to Officell</p>
           <h2 id="login-title" className="mt-3 font-arimo text-3xl font-bold tracking-tight text-white">Punch in.</h2>
           <p className="mt-2 text-sm leading-6 text-gray-400">Sign in to read workplace stories and share your own.</p>

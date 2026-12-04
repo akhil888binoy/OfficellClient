@@ -1,3 +1,4 @@
+import { OfficellLoader } from '../components/common/OfficellLoader';
 import PostCard from "../components/vent/PostCard";
 import { Sidebar } from "../components/common/Sidebar";
 import {VentCard}  from "../components/vent/VentCard";
@@ -7,7 +8,6 @@ import { Search } from "lucide-react";
 import axios from "axios";
 import useUserStore from "../store/userStore";
 import useVentStore from "../store/ventStore";
-import Shuffle from "../styles/Shuffle";
 import { PAGE_SIZE } from "../utils/pagesize";
 import useTrendingVentStore from "../store/trendingventStore";
 import useCompanyStore from "../store/companyStore";
@@ -37,17 +37,23 @@ export const FeedPage = () => {
   const [followedTopics, setFollowedTopics] = useState<string[]>([]);
   const [followError, setFollowError] = useState('');
   useEffect(() => { axios.get(`${import.meta.env.VITE_API}/feed/preferences`, { withCredentials: true }).then(({ data }) => setFollowedTopics(data.topics)).catch(() => setFollowError('Could not load followed topics.')); }, []);
+  const pendingTopics = useRef(new Set<string>());
   const toggleTopic = async (topic: string) => {
+    if (pendingTopics.current.has(topic)) return;
+    pendingTopics.current.add(topic);
     const following = followedTopics.includes(topic);
+    const setFollowed = (value: boolean) => setFollowedTopics(current => value ? [...current.filter(item => item !== topic), topic] : current.filter(item => item !== topic));
+    setFollowed(!following);
+    setFollowError('');
     try {
       await axios({ method: following ? 'delete' : 'put', url: `${import.meta.env.VITE_API}/feed/follows/topics/${encodeURIComponent(topic)}`, withCredentials: true });
-      setFollowedTopics(current => following ? current.filter(value => value !== topic) : [...current, topic]);
       setFollowError('');
       if (sort === 'for-you') {
         useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
         setRefreshEpoch(value => value + 1);
       }
-    } catch { setFollowError('Could not update topic follow.'); }
+    } catch { setFollowed(following); setFollowError('Could not update topic follow.'); }
+    finally { pendingTopics.current.delete(topic); }
   };
   const period = useVentStore((state)=> state.scrollPeriod ?? 'week');
   const hasMore = useVentStore((state)=> state.scrollHasMore);
@@ -220,7 +226,7 @@ useEffect(() => {
               {sort === 'top' && <><label htmlFor="feed-top-period" className="sr-only">Top posts time range</label><select id="feed-top-period" value={period} onChange={event => selectPeriod(event.target.value as 'today' | 'week' | 'month' | 'all')} className="ml-auto min-w-0 rounded-lg border border-gray-700 bg-gray-900 px-2 py-1.5 text-xs text-gray-200 focus:border-gray-400 focus:outline-none"><option value="today">Past 24h</option><option value="week">Past 7 days</option><option value="month">Past 30 days</option><option value="all">All time</option></select></>}
             </div>
 
-            {loading && vents.length === 0 && <div className="flex justify-center py-10"><Shuffle text="⟢ OFFICELL" className="font-arimo text-xl font-bold text-white" shuffleDirection="right" duration={0.35} animationMode="evenodd" shuffleTimes={1} ease="power3.out" stagger={0.03} threshold={0.1} loop respectReducedMotion /></div>}
+            {loading && vents.length === 0 && <OfficellLoader />}
             {error && <div role="alert" className="border-b border-gray-800 p-5 text-sm text-red-400">{error}</div>}
             {!loading && !error && vents.length === 0 && <div className="px-8 py-16 text-center"><h2 className="text-xl font-semibold">{sort === 'top' ? 'No posts in this time range' : 'No stories yet'}</h2><p className="mt-2 text-sm text-gray-400">{sort === 'top' ? 'Try a longer time range or another topic.' : 'Share the first experience in this topic.'}</p></div>}
 
@@ -230,7 +236,7 @@ useEffect(() => {
               </div>
             ))}
 
-            {loadingMore && <div className="flex justify-center py-8"><Shuffle text="⟢ OFFICELL" className="font-arimo text-xl font-bold text-white" shuffleDirection="right" duration={0.35} animationMode="evenodd" shuffleTimes={1} ease="power3.out" stagger={0.03} threshold={0.1} loop respectReducedMotion /></div>}
+            {loadingMore && <OfficellLoader />}
             {!hasMore && vents.length > 0 && <div className="border-t border-gray-800 px-6 py-10 text-center text-sm text-gray-500">You’re all caught up.</div>}
           </main>
 

@@ -1,3 +1,4 @@
+import { OfficellLoader } from '../components/common/OfficellLoader';
 
 import { useParams, useSearchParams } from "react-router-dom";
 import { TimelineShell } from "../components/common/TimelineShell";
@@ -10,7 +11,6 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import useUserStore from "../store/userStore";
 import useCompanyStore from "../store/companyStore";
-import Shuffle from "../styles/Shuffle";
 import { FaSkullCrossbones } from "react-icons/fa";
 import useCompanyVentStore from "../store/companyventStore";
 import { PAGE_SIZE } from "../utils/pagesize";
@@ -43,12 +43,13 @@ export const CompanyDetailsPage = () => {
   const toggleFollow = async () => {
     if (!id || followBusy) return;
     setFollowBusy(true);
+    setFollowing(!following);
+    setFollowError('');
     try {
       await axios({ method: following ? 'delete' : 'put', url: `${import.meta.env.VITE_API}/feed/follows/companies/${id}`, withCredentials: true });
-      setFollowing(!following);
       useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
       setFollowError('');
-    } catch { setFollowError('Could not update follow.'); }
+    } catch { setFollowing(following); setFollowError('Could not update follow.'); }
     finally { setFollowBusy(false); }
   };
   const company = fetchedCompany && String(fetchedCompany.id) === id ? fetchedCompany : cachedCompany;
@@ -235,21 +236,7 @@ useEffect(() => {
                                     
                                      {/* Loading more indicator */}
                                     {loadingMore || loading && 
-                                  <div className="flex justify-center items-center py-10 w-full">
-                                    <Shuffle
-                                      text="⟢ OFFICELL"
-                                      className="font-arimo text-white font-bold tracking-[-0.001em] text-xl sm:text-xl md:text-6xl lg:text-[70px]"
-                                      shuffleDirection="right"
-                                      duration={0.35}
-                                      animationMode="evenodd"
-                                      shuffleTimes={1}
-                                      ease="power3.out"
-                                      stagger={0.03}
-                                      threshold={0.1}
-                                      loop={true}
-                                      respectReducedMotion={true}
-                                    />
-                                  </div>
+                                  <OfficellLoader />
                                   }
                                     
                                      {/* End of results message */}

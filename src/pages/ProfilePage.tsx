@@ -1,3 +1,4 @@
+import { OfficellLoader } from '../components/common/OfficellLoader';
 import { TimelineShell } from "../components/common/TimelineShell";
 import { TopicAside, TopicFilters } from "../components/common/TopicFilters";
 import PostCard from "../components/vent/PostCard";
@@ -5,7 +6,6 @@ import { VentCard } from "../components/vent/VentCard";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import useUserStore from "../store/userStore";
-import Shuffle from "../styles/Shuffle";
 import { FaSkullCrossbones } from "react-icons/fa";
 import useProfileVentStore from "../store/profileventStore";
 import { PAGE_SIZE } from "../utils/pagesize";
@@ -136,21 +136,7 @@ export const ProfilePage = () => {
             <PostCard timeline />
             <h3 className="border-b border-gray-800 px-5 py-3 text-sm font-medium text-gray-300">Your posts</h3>
               {loading && vents.length === 0 && 
-                                          <div className="flex justify-center items-center py-10 w-full">
-                    <Shuffle
-                      text="⟢ OFFICELL"
-                      className="font-arimo text-white font-bold tracking-[-0.001em] text-xl sm:text-xl md:text-6xl lg:text-[70px]"
-                      shuffleDirection="right"
-                      duration={0.35}
-                      animationMode="evenodd"
-                      shuffleTimes={1}
-                      ease="power3.out"
-                      stagger={0.03}
-                      threshold={0.1}
-                      loop={true}
-                      respectReducedMotion={true}
-                    />
-                  </div>
+                                          <OfficellLoader />
                         }
               {!loading && vents.length === 0 && (
                 <div className="text-center text-gray-500 py-6">Come on! spill something</div>
@@ -187,21 +173,7 @@ export const ProfilePage = () => {
                                       ))}
                                      {/* Loading more indicator */}
                                     {loadingMore && 
-                                      <div className="flex justify-center items-center py-10 w-full">
-                    <Shuffle
-                      text="⟢ OFFICELL"
-                      className="font-arimo text-white font-bold tracking-[-0.001em] text-xl sm:text-xl md:text-6xl lg:text-[70px]"
-                      shuffleDirection="right"
-                      duration={0.35}
-                      animationMode="evenodd"
-                      shuffleTimes={1}
-                      ease="power3.out"
-                      stagger={0.03}
-                      threshold={0.1}
-                      loop={true}
-                      respectReducedMotion={true}
-                    />
-                  </div>
+                                      <OfficellLoader />
                                   }
                                     
                                      {/* End of results message */}

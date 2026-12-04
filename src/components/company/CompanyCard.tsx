@@ -61,7 +61,7 @@ export const CompanyCard = forwardRef<HTMLDivElement, CompanyCardProps>(
                   {type === 'MNC' && <span className="rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-300">MNC</span>}
                   {industry && <span className="rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-400">{industry}</span>}
                 </div>
-                {onFollowToggle && <button type="button" onClick={onFollowToggle} disabled={followBusy} aria-label={`${following ? 'Unfollow' : 'Follow'} ${company_name}`} aria-pressed={Boolean(following)} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${following ? 'border-gray-600 text-gray-300 hover:bg-gray-800' : 'border-white bg-white text-gray-950 hover:bg-gray-200'}`}>{following ? 'Following' : 'Follow'}</button>}
+                {onFollowToggle && <button type="button" onClick={onFollowToggle} disabled={followBusy} aria-label={`${following ? 'Unfollow' : 'Follow'} ${company_name}`} aria-pressed={Boolean(following)} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${following ? 'border-gray-600 text-gray-300 hover:bg-gray-800' : 'border-white bg-white text-gray-950 hover:bg-gray-200'}`}>{following ? 'Following' : 'Follow'}</button>}
               </div>
 
             {/* Body */}

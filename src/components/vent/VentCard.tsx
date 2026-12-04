@@ -33,11 +33,11 @@ interface VentCardComponentProps extends VentCardProps{
   timeline?: boolean;
 }
 
-export const VentCard = forwardRef<HTMLDivElement, VentCardComponentProps>(({ id , company_id, category , content , upvote , downvote , company_name , company_country, location_label, author, author_id, commentcount , createdAt, media, votes, user_id, timeline = false }, ref) => {
+export const VentCard = forwardRef<HTMLDivElement, VentCardComponentProps>(({ id , company_id, category , content , upvote: savedUpvote , downvote: savedDownvote , company_name , company_country, location_label, author, author_id, commentcount , createdAt, media, votes, user_id, timeline = false }, ref) => {
 
   const [time, setTime] = useState("");
-  const [isupvote , setIsUpVote] = useState(false);
-  const [isdownvote , setIsDownVote] = useState(false);
+  // Vote shown on this card, set on click so it does not wait for the server.
+  const [localVote, setLocalVote] = useState<{ ventId: string; vote: Vote } | null>(null);
   const [disableSubmitBtn, setDisableSubmitBtn] = useState(false);
   const deleteVent = useVentStore((state)=>state.deleteVent);
   const deleteTrendingVent = useTrendingVentStore((state)=> state.deleteVent);
@@ -57,19 +57,18 @@ const cleanCountryName = (name: string | undefined) => {
     .trim(); 
 };
 
-  useEffect(() => {
-    const current = votes?.find(vote => Number(vote.user_id) === Number(user_id))?.vote;
-    setIsUpVote(current === 'UPVOTE');
-    setIsDownVote(current === 'DOWNVOTE');
-  }, [votes, user_id]);
+  const saved = { id, upvote: savedUpvote, downvote: savedDownvote, votes } as unknown as Vent;
+  const shown = localVote?.ventId === String(id) ? withVote(saved, id, localVote.vote) : saved;
+  const { upvote, downvote } = shown;
+  const myVote = shown.votes?.find(vote => Number(vote.user_id) === Number(user_id))?.vote ?? 'NOVOTE';
+  const isupvote = myVote === 'UPVOTE';
+  const isdownvote = myVote === 'DOWNVOTE';
 
   const syncVote = (vote: Vote) => {
     useVentStore.setState(state => ({ vents: state.vents.map(vent => withVote(vent, id, vote)) }));
     useTrendingVentStore.setState(state => ({ trendingvents: state.trendingvents.map(vent => withVote(vent, id, vote)) }));
     useProfileVentStore.setState(state => ({ profilevents: state.profilevents.map(vent => withVote(vent, id, vote)) }));
     useCompanyVentStore.setState(state => ({ companyvents: state.companyvents.map(vent => withVote(vent, id, vote)) }));
-    setIsUpVote(vote.vote === 'UPVOTE');
-    setIsDownVote(vote.vote === 'DOWNVOTE');
   };
 
   const voteErrorMessage = (error: unknown) => {
@@ -78,31 +77,18 @@ const cleanCountryName = (name: string | undefined) => {
     return 'Could not save your vote. Please try again.';
   };
 
-const handleDownvote=async ()=>{
-  try {
-    setDisableSubmitBtn(true);
-    const { data } = await axios.post(`${import.meta.env.VITE_API}/vents/${id}/downvote`, {}, { withCredentials: true });
-    syncVote(data.vote);
-  } catch (error) {
-    console.error(error);
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
-      navigate('/sessionexpired');
-      return;
-    }
-    toast.error(voteErrorMessage(error));
-  } finally {
-    setDisableSubmitBtn(false);
-  }
-
-}
-
-  const handleUpvote= async ()=>{
+  const castVote = async (direction: 'upvote' | 'downvote') => {
+    const target = direction === 'upvote' ? 'UPVOTE' : 'DOWNVOTE';
+    const asVote = (vote: Vote['vote']) => ({ ventId: String(id), vote: { vent_id: id, user_id, vote } as Vote });
     try {
       setDisableSubmitBtn(true);
-      const { data } = await axios.post(`${import.meta.env.VITE_API}/vents/${id}/upvote`, {}, { withCredentials: true });
+      if (user_id) setLocalVote(asVote(myVote === target ? 'NOVOTE' : target));
+      const { data } = await axios.post(`${import.meta.env.VITE_API}/vents/${id}/${direction}`, {}, { withCredentials: true });
+      setLocalVote({ ventId: String(id), vote: data.vote });
       syncVote(data.vote);
     } catch (error) {
       console.error(error);
+      if (user_id) setLocalVote(asVote(myVote));
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         navigate('/sessionexpired');
         return;
@@ -111,8 +97,7 @@ const handleDownvote=async ()=>{
     } finally {
       setDisableSubmitBtn(false);
     }
-
-  }
+  };
 
 const handleDeleteVent =async()=>{
   try {
@@ -212,16 +197,10 @@ useEffect(() => {
         <div className={timeline ? isDetailPage ? "flex items-center gap-7" : "flex w-full max-w-sm items-center justify-between gap-3" : "flex items-center gap-6"}>
           {/* UpVote Button */}
             <button
-              onClick={() => {
-                if (disableSubmitBtn) {
-                  toast.warning('Please wait for your vote to save.');
-                  return;
-                }
-                handleUpvote();
-              }}
+              onClick={() => { if (!disableSubmitBtn) castVote('upvote'); }}
               aria-label={`Upvote, ${upvote} votes`}
               className={`flex items-center gap-2 transition ${timeline ? 'rounded-full p-1 text-sm' : ''}
-                ${disableSubmitBtn ? 'cursor-not-allowed opacity-50' : 'hover:text-green-400 active:text-green-400'} 
+                hover:text-green-400 active:text-green-400 
                 ${isupvote ? 'text-green-400' : 'text-gray-400'}`}
             >
               <FaArrowUp />
@@ -230,16 +209,10 @@ useEffect(() => {
 
           {/* Down Vote */}
               <button
-                onClick={() => {
-                  if (disableSubmitBtn) {
-                    toast.warning('Please wait for your vote to save.');
-                    return;
-                  }
-                  handleDownvote();
-                }}
+                onClick={() => { if (!disableSubmitBtn) castVote('downvote'); }}
                 aria-label={`Downvote, ${downvote} votes`}
                 className={`flex items-center gap-2 transition ${timeline ? 'rounded-full p-1 text-sm' : ''}
-                  ${disableSubmitBtn ? "cursor-not-allowed opacity-50" : "hover:text-red-400 active:text-red-400"} 
+                  hover:text-red-400 active:text-red-400 
                   ${isdownvote ? "text-red-400" : "text-gray-400"}`}
               >
                 <FaArrowDown />

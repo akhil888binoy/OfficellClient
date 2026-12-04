@@ -1,3 +1,4 @@
+import { OfficellLoader } from '../components/common/OfficellLoader';
 import { useEffect, useRef, useState, type UIEvent } from 'react';
 import axios from 'axios';
 import { TimelineShell } from '../components/common/TimelineShell';
@@ -41,18 +42,20 @@ export const CompaniesPage = () => {
   const toggleFollow = async (companyId: number) => {
     if (followBusyId !== null) return;
     setFollowBusyId(companyId);
+    const wasFollowing = followedIds.has(companyId);
+    const setFollowed = (value: boolean) => setFollowedIds(current => {
+      const next = new Set(current);
+      if (value) next.add(companyId);
+      else next.delete(companyId);
+      return next;
+    });
+    setFollowed(!wasFollowing);
+    setFollowErrorId(null);
     try {
-      const wasFollowing = followedIds.has(companyId);
       await axios({ method: wasFollowing ? 'delete' : 'put', url: `${import.meta.env.VITE_API}/feed/follows/companies/${companyId}`, withCredentials: true });
-      setFollowedIds(current => {
-        const next = new Set(current);
-        if (wasFollowing) next.delete(companyId);
-        else next.add(companyId);
-        return next;
-      });
       useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
       setFollowErrorId(null);
-    } catch { setFollowErrorId(companyId); }
+    } catch { setFollowed(wasFollowing); setFollowErrorId(companyId); }
     finally { setFollowBusyId(null); }
   };
 
@@ -184,7 +187,7 @@ export const CompaniesPage = () => {
       <p className="mx-auto mt-2 max-w-sm text-sm text-gray-400">We could not identify your area from your IP address. Choose a country and region in Filters. We will remember that choice for this browser session.</p>
     </div>}
 
-    {loading && companies.length === 0 && <div className="px-5 py-12 text-center text-sm text-gray-400">Loading companies…</div>}
+    {loading && companies.length === 0 && <OfficellLoader />}
     {error && <div role="alert" className="px-5 py-6 text-sm text-red-400">{error}</div>}
     {followLoadError && <div role="alert" className="px-5 py-3 text-xs text-red-400">Could not load follow status. Refresh to try again.</div>}
     {!loading && !error && companies.length === 0 && !needsArea && <div className="px-5 py-12 text-center text-sm text-gray-400">No nearby companies match these filters.</div>}
@@ -204,7 +207,7 @@ export const CompaniesPage = () => {
       />
     </div>)}
 
-    {loadingMore && <div className="px-5 py-8 text-center text-sm text-gray-400">Loading more companies…</div>}
+    {loadingMore && <OfficellLoader />}
     {!hasMore && companies.length > 0 && <div className="px-5 py-6 text-center text-sm text-gray-500">You've reached the end of the list</div>}
     <div className="px-4 py-5 sm:px-5"><AddCompany /></div>
   </TimelineShell>;

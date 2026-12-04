@@ -1,3 +1,4 @@
+import { OfficellLoader } from '../components/common/OfficellLoader';
  import PostCard from "../components/vent/PostCard";
 import { Sidebar } from "../components/common/Sidebar";
 import { UserCard } from "../components/user/UserCard";
@@ -6,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import useUserStore from "../store/userStore";
 import useVentStore from "../store/ventStore";
-import Shuffle from "../styles/Shuffle";
 import useTrendingVentStore from "../store/trendingventStore";
 import { PAGE_SIZE } from "../utils/pagesize";
 import useCompanyStore from "../store/companyStore";
@@ -113,21 +113,7 @@ useEffect(() => {
         <div className="flex-1 bg-gray-950 overflow-y-scroll " onScroll={handleScroll}>
             <PostCard />
             {loading && vents.length === 0 && 
-                <div className="flex justify-center items-center py-10 w-full">
-                    <Shuffle
-                      text="⟢ OFFICELL"
-                      className="font-arimo text-white font-bold tracking-[-0.001em] text-xl sm:text-xl md:text-6xl lg:text-[70px]"
-                      shuffleDirection="right"
-                      duration={0.35}
-                      animationMode="evenodd"
-                      shuffleTimes={1}
-                      ease="power3.out"
-                      stagger={0.03}
-                      threshold={0.1}
-                      loop={true}
-                      respectReducedMotion={true}
-                    />
-                  </div>
+                <OfficellLoader />
             }
              {/* Error message */}
                       {error && (
@@ -169,21 +155,7 @@ useEffect(() => {
                       
                       {/* Loading more indicator */}
                       {loadingMore && 
-                      <div className="flex justify-center items-center py-10 w-full">
-                      <Shuffle
-                          text="⟢ OFFICELL"
-                          className="font-arimo text-white font-bold tracking-[-0.001em] text-xl sm:text-xl md:text-6xl lg:text-[70px] lg:ml-80"
-                          shuffleDirection="right"
-                          duration={0.35}
-                          animationMode="evenodd"
-                          shuffleTimes={1}
-                          ease="power3.out"
-                          stagger={0.03}
-                          threshold={0.1}
-                          loop={true}
-                          respectReducedMotion={true}
-                    />
-                    </div>
+                      <OfficellLoader />
                     }
                       
                       {/* End of results message */}

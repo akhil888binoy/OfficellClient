@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FaGlobe, FaMapMarkerAlt } from "react-icons/fa";
 import { BiMessageDetail } from "react-icons/bi";
 import { getName } from "country-list";
@@ -51,10 +52,10 @@ export const CompanyCard = forwardRef<HTMLDivElement, CompanyCardProps>(
           >
             {/* Header */}
               <div className="flex flex-wrap items-center gap-3 px-4 pb-2 pt-4 sm:px-5">
-                <a href={`/companies/${company_id}`} data-testid="company-link" className="flex min-w-0 flex-1 items-center gap-3 hover:underline">
+                <Link to={`/companies/${company_id}`} data-testid="company-link" className="flex min-w-0 flex-1 items-center gap-3 hover:underline">
                   <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-800 text-gray-400"><RiBuilding2Line className="size-5" aria-hidden="true" />{logoUrl && <img src={logoUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = 'none'; }} className="absolute inset-0 size-full bg-white object-contain p-1" />}</span>
                   <h3 className="truncate text-base font-semibold text-white">{company_name}</h3>
-                </a>
+                </Link>
                 {/* Category Badge */}
                 <div className="flex shrink-0 gap-2">
                   {type === 'MNC' && <span className="rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-300">MNC</span>}

@@ -1,8 +1,9 @@
+import { Link } from "react-router-dom";
 import { RiBuilding2Line } from 'react-icons/ri'
 
 const AddCompany = () => {
   return (
-    <a href="/companies/register">
+    <Link to="/companies/register">
     <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5 text-sm transition-colors hover:bg-gray-800">
                     <div className="flex items-center justify-center">
                         <div className="text-center">
@@ -27,7 +28,7 @@ const AddCompany = () => {
                         </div>
                     </div>
                 </div>
-    </a>
+    </Link>
   )
 }
 

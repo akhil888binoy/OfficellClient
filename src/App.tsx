@@ -1,23 +1,24 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import axios from 'axios';
-import { FeedPage } from './pages/FeedPage';
-import { CompaniesPage } from './pages/CompaniesPage';
-import { CompanyDetailsPage } from './pages/CompanyDetailsPage';
-import { VentDetailsPage } from './pages/VentDetailsPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { AdminReportsPage } from './pages/AdminReportsPage';
-import { LandingPage } from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import SettingsPage from './pages/SettingsPage';
-import NotificationsPage from './pages/NotificationsPage';
-import RegisterCompanyPage from './pages/RegisterCompanyPage';
-import AddUsernamePage from './pages/AddUsernamePage';
-import NotFoundPage from './pages/NotFoundPage';
-import SessionExpiredPage from './pages/SessionExpiredPage';
 import LandscapePrompt from './components/common/LandScapePrompt';
 import { Slide, ToastContainer } from 'react-toastify';
+
+const FeedPage = lazy(() => import('./pages/FeedPage').then(m => ({ default: m.FeedPage })));
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage').then(m => ({ default: m.CompaniesPage })));
+const CompanyDetailsPage = lazy(() => import('./pages/CompanyDetailsPage').then(m => ({ default: m.CompanyDetailsPage })));
+const VentDetailsPage = lazy(() => import('./pages/VentDetailsPage').then(m => ({ default: m.VentDetailsPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const AdminReportsPage = lazy(() => import('./pages/AdminReportsPage').then(m => ({ default: m.AdminReportsPage })));
+const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const RegisterCompanyPage = lazy(() => import('./pages/RegisterCompanyPage'));
+const AddUsernamePage = lazy(() => import('./pages/AddUsernamePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const SessionExpiredPage = lazy(() => import('./pages/SessionExpiredPage'));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -39,6 +40,7 @@ function App() {
       <LandscapePrompt />
       <ToastContainer position="bottom-center" theme="dark" autoClose={3000} hideProgressBar icon={false} closeButton={false} transition={Slide} closeOnClick pauseOnHover draggable={false} limit={2} />
       <BrowserRouter>
+      <Suspense fallback={<div className="min-h-screen bg-[#020817]" aria-label="Loading page" />}>
       <Routes>
         <Route path="/" element={<LandingPage></LandingPage>} ></Route>
         <Route path="/login" element={<LoginPage></LoginPage>} ></Route>
@@ -56,6 +58,7 @@ function App() {
         <Route path="/admin/reports" element={<AdminReportsPage></AdminReportsPage>} ></Route>       
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </Suspense>
       </BrowserRouter>
     </>
   

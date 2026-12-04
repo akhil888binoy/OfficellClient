@@ -46,7 +46,6 @@ export const CompanyDetailsPage = () => {
     setFollowError('');
     latestSync(`company:${Number(id)}`, following, !following, async follow => {
       await axios({ method: follow ? 'put' : 'delete', url: `${import.meta.env.VITE_API}/feed/follows/companies/${id}`, withCredentials: true });
-      useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
       return follow;
     }, (confirmed, error) => {
       setFollowing(confirmed);

@@ -11,6 +11,8 @@ const styles: StylesConfig<Option, false> = {
   singleValue: base => ({ ...base, color: '#f9fafb' }),
   input: base => ({ ...base, color: '#f9fafb' }),
   placeholder: base => ({ ...base, color: '#9ca3af' }),
+  indicatorSeparator: () => ({ display: 'none' }),
+  dropdownIndicator: base => ({ ...base, color: '#f9fafb', paddingRight: 12, ':hover': { color: '#f9fafb' } }),
 };
 
 export function CountryPicker({ value, onChange, label = 'Country', inputId = 'company-country-picker' }: { value: string | null; onChange: (code: string) => void; label?: string; inputId?: string }) {

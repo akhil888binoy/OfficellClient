@@ -27,7 +27,7 @@ export function CompanyFiltersPanel(props: Props) {
   const controls = <div className="space-y-4">
     <div>
       <label htmlFor={`${idPrefix}-type`} className="mb-1.5 block text-xs text-gray-400">Company type</label>
-      <select id={`${idPrefix}-type`} value={type} onChange={event => onTypeChange(event.target.value as CompanyTypeFilter)} className="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none">
+      <select id={`${idPrefix}-type`} value={type} onChange={event => onTypeChange(event.target.value as CompanyTypeFilter)} className="filter-select w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none">
         <option value="">All types</option>
         <option value="LOCAL">One country</option>
         <option value="MNC">MNC</option>
@@ -35,7 +35,7 @@ export function CompanyFiltersPanel(props: Props) {
     </div>
     <div>
       <label htmlFor={`${idPrefix}-industry`} className="mb-1.5 block text-xs text-gray-400">Industry</label>
-      <select id={`${idPrefix}-industry`} value={industry} onChange={event => onIndustryChange(event.target.value)} className="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none">
+      <select id={`${idPrefix}-industry`} value={industry} onChange={event => onIndustryChange(event.target.value)} className="filter-select w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none">
         <option value="">All industries</option>
         {companyCategories.filter(item => item.name !== 'MNCs' && item.name !== 'Startups').map(item => <option key={item.name} value={item.name}>{item.name.trim()}</option>)}
       </select>
@@ -45,12 +45,12 @@ export function CompanyFiltersPanel(props: Props) {
     </div>
     {type !== 'MNC' && <div>
       <label htmlFor={`${idPrefix}-region`} className="mb-1.5 block text-xs text-gray-400">Region or state</label>
-      {country ? <RegionDropdown id={`${idPrefix}-region`} country={country} countryValueType="short" value={region} onChange={onRegionChange} defaultOptionLabel="Choose a region" className="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none" />
-        : <select id={`${idPrefix}-region`} disabled className="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-gray-500"><option>Choose a country first</option></select>}
+      {country ? <RegionDropdown id={`${idPrefix}-region`} country={country} countryValueType="short" value={region} onChange={onRegionChange} defaultOptionLabel="Choose a region" className="filter-select w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none" />
+        : <select id={`${idPrefix}-region`} disabled className="filter-select w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-gray-500"><option>Choose a country first</option></select>}
     </div>}
     <div>
       <label htmlFor={`${idPrefix}-sort`} className="mb-1.5 block text-xs text-gray-400">Sort by</label>
-      <select id={`${idPrefix}-sort`} value={sort} onChange={event => onSortChange(event.target.value as CompanySort)} className="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none">
+      <select id={`${idPrefix}-sort`} value={sort} onChange={event => onSortChange(event.target.value as CompanySort)} className="filter-select w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-3 text-sm text-white focus:border-gray-400 focus:outline-none">
         <option value="recent-activity">Recently active</option>
         <option value="most-stories">Most stories</option>
         <option value="newest">Recently added</option>

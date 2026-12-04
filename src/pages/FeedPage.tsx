@@ -49,10 +49,6 @@ export const FeedPage = () => {
     }, (confirmed, error) => {
       setFollowed(confirmed);
       if (error) setFollowError('Could not update topic follow.');
-      else if ((useVentStore.getState().scrollSort ?? 'for-you') === 'for-you') {
-        useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
-        setRefreshEpoch(value => value + 1);
-      }
     });
   };
   const period = useVentStore((state)=> state.scrollPeriod ?? 'week');

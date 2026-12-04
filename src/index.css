@@ -43,3 +43,14 @@
 .Toastify__progress-bar {
     display: none !important;
 }
+
+/* Native select with the arrow inset from the edge, matching the country picker. */
+select.filter-select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23f9fafb'%3E%3Cpath d='M4.516 7.548c.436-.446 1.043-.481 1.576 0L10 11.295l3.908-3.747c.533-.481 1.141-.446 1.574 0 .436.445.408 1.197 0 1.615l-4.695 4.502a1.095 1.095 0 0 1-1.576 0L4.516 9.163c-.408-.418-.436-1.17 0-1.615z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.25rem;
+}
+select.filter-select:disabled { opacity: 0.6; }

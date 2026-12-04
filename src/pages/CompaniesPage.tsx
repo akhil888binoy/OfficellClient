@@ -1,3 +1,4 @@
+import { latestSync } from '../utils/latestSync';
 import { OfficellLoader } from '../components/common/OfficellLoader';
 import { useEffect, useRef, useState, type UIEvent } from 'react';
 import axios from 'axios';
@@ -31,7 +32,6 @@ export const CompaniesPage = () => {
   const [nearbyLabel, setNearbyLabel] = useState<string | null>(null);
   const [nearbyCountry, setNearbyCountry] = useState<string | null>(null);
   const [followedIds, setFollowedIds] = useState<Set<number>>(new Set());
-  const [followBusyId, setFollowBusyId] = useState<number | null>(null);
   const [followErrorId, setFollowErrorId] = useState<number | null>(null);
   const [followLoadError, setFollowLoadError] = useState(false);
   useEffect(() => {
@@ -39,9 +39,7 @@ export const CompaniesPage = () => {
       .then(({ data }) => setFollowedIds(new Set<number>(data.companyIds)))
       .catch(() => setFollowLoadError(true));
   }, []);
-  const toggleFollow = async (companyId: number) => {
-    if (followBusyId !== null) return;
-    setFollowBusyId(companyId);
+  const toggleFollow = (companyId: number) => {
     const wasFollowing = followedIds.has(companyId);
     const setFollowed = (value: boolean) => setFollowedIds(current => {
       const next = new Set(current);
@@ -51,12 +49,14 @@ export const CompaniesPage = () => {
     });
     setFollowed(!wasFollowing);
     setFollowErrorId(null);
-    try {
-      await axios({ method: wasFollowing ? 'delete' : 'put', url: `${import.meta.env.VITE_API}/feed/follows/companies/${companyId}`, withCredentials: true });
+    latestSync(`company:${companyId}`, wasFollowing, !wasFollowing, async follow => {
+      await axios({ method: follow ? 'put' : 'delete', url: `${import.meta.env.VITE_API}/feed/follows/companies/${companyId}`, withCredentials: true });
       useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
-      setFollowErrorId(null);
-    } catch { setFollowed(wasFollowing); setFollowErrorId(companyId); }
-    finally { setFollowBusyId(null); }
+      return follow;
+    }, (confirmed, error) => {
+      setFollowed(confirmed);
+      if (error) setFollowErrorId(companyId);
+    });
   };
 
   const search = useCompanyStore(state => state.companySearch);
@@ -200,7 +200,7 @@ export const CompaniesPage = () => {
         industry={company.industry} city={company.city} region={company.region} country={company.country}
         vents_count={company._count?.vents ?? 0} domain={company.domain}
         logoUrl={company.logoUrl} latestStoryWeek={company.latestStoryWeek}
-        following={followedIds.has(Number(company.id))} followBusy={followBusyId === Number(company.id)}
+        following={followedIds.has(Number(company.id))}
         onFollowToggle={() => toggleFollow(Number(company.id))}
         followError={followErrorId === Number(company.id) ? 'Could not update follow.' : undefined}
         ref={index === scrollToCard ? cardRef : null}

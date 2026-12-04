@@ -1,3 +1,4 @@
+import { latestSync } from '../utils/latestSync';
 import { OfficellLoader } from '../components/common/OfficellLoader';
 import PostCard from "../components/vent/PostCard";
 import { Sidebar } from "../components/common/Sidebar";
@@ -37,23 +38,22 @@ export const FeedPage = () => {
   const [followedTopics, setFollowedTopics] = useState<string[]>([]);
   const [followError, setFollowError] = useState('');
   useEffect(() => { axios.get(`${import.meta.env.VITE_API}/feed/preferences`, { withCredentials: true }).then(({ data }) => setFollowedTopics(data.topics)).catch(() => setFollowError('Could not load followed topics.')); }, []);
-  const pendingTopics = useRef(new Set<string>());
-  const toggleTopic = async (topic: string) => {
-    if (pendingTopics.current.has(topic)) return;
-    pendingTopics.current.add(topic);
+  const toggleTopic = (topic: string) => {
     const following = followedTopics.includes(topic);
     const setFollowed = (value: boolean) => setFollowedTopics(current => value ? [...current.filter(item => item !== topic), topic] : current.filter(item => item !== topic));
     setFollowed(!following);
     setFollowError('');
-    try {
-      await axios({ method: following ? 'delete' : 'put', url: `${import.meta.env.VITE_API}/feed/follows/topics/${encodeURIComponent(topic)}`, withCredentials: true });
-      setFollowError('');
-      if (sort === 'for-you') {
+    latestSync(`topic:${topic}`, following, !following, async follow => {
+      await axios({ method: follow ? 'put' : 'delete', url: `${import.meta.env.VITE_API}/feed/follows/topics/${encodeURIComponent(topic)}`, withCredentials: true });
+      return follow;
+    }, (confirmed, error) => {
+      setFollowed(confirmed);
+      if (error) setFollowError('Could not update topic follow.');
+      else if ((useVentStore.getState().scrollSort ?? 'for-you') === 'for-you') {
         useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
         setRefreshEpoch(value => value + 1);
       }
-    } catch { setFollowed(following); setFollowError('Could not update topic follow.'); }
-    finally { pendingTopics.current.delete(topic); }
+    });
   };
   const period = useVentStore((state)=> state.scrollPeriod ?? 'week');
   const hasMore = useVentStore((state)=> state.scrollHasMore);

@@ -24,7 +24,6 @@ type CompanyCardProps = {
   latestStoryWeek?: string | null;
   timeline?: boolean;
   following?: boolean;
-  followBusy?: boolean;
   onFollowToggle?: () => void;
   followError?: string;
 };
@@ -38,7 +37,7 @@ const formatUrl = (url?: string | null) => {
 };
 
 export const CompanyCard = forwardRef<HTMLDivElement, CompanyCardProps>(
-  ({ company_id, type, country_count, isRemote, description, city, region, country, company_name, industry, vents_count, domain, logoUrl, latestStoryWeek, timeline = false, following, followBusy, onFollowToggle, followError }, ref) => {
+  ({ company_id, type, country_count, isRemote, description, city, region, country, company_name, industry, vents_count, domain, logoUrl, latestStoryWeek, timeline = false, following, onFollowToggle, followError }, ref) => {
     const currentWeek = new Date();
     currentWeek.setUTCHours(0, 0, 0, 0);
     currentWeek.setUTCDate(currentWeek.getUTCDate() - ((currentWeek.getUTCDay() + 6) % 7));
@@ -61,7 +60,7 @@ export const CompanyCard = forwardRef<HTMLDivElement, CompanyCardProps>(
                   {type === 'MNC' && <span className="rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-300">MNC</span>}
                   {industry && <span className="rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-400">{industry}</span>}
                 </div>
-                {onFollowToggle && <button type="button" onClick={onFollowToggle} disabled={followBusy} aria-label={`${following ? 'Unfollow' : 'Follow'} ${company_name}`} aria-pressed={Boolean(following)} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${following ? 'border-gray-600 text-gray-300 hover:bg-gray-800' : 'border-white bg-white text-gray-950 hover:bg-gray-200'}`}>{following ? 'Following' : 'Follow'}</button>}
+                {onFollowToggle && <button type="button" onClick={onFollowToggle} aria-label={`${following ? 'Unfollow' : 'Follow'} ${company_name}`} aria-pressed={Boolean(following)} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${following ? 'border-gray-600 text-gray-300 hover:bg-gray-800' : 'border-white bg-white text-gray-950 hover:bg-gray-200'}`}>{following ? 'Following' : 'Follow'}</button>}
               </div>
 
             {/* Body */}

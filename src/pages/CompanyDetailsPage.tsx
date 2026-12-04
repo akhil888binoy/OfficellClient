@@ -1,3 +1,4 @@
+import { latestSync } from '../utils/latestSync';
 import { OfficellLoader } from '../components/common/OfficellLoader';
 
 import { useParams, useSearchParams } from "react-router-dom";
@@ -37,20 +38,20 @@ export const CompanyDetailsPage = () => {
   const cachedCompany = useCompanyStore((state)=>state.getCompany(id || ""));
   const [fetchedCompany, setFetchedCompany] = useState<Company | null>(null);
   const [following, setFollowing] = useState(false);
-  const [followBusy, setFollowBusy] = useState(false);
   const [followError, setFollowError] = useState('');
   useEffect(() => { axios.get(`${import.meta.env.VITE_API}/feed/preferences`, { withCredentials: true }).then(({ data }) => setFollowing(data.companyIds.includes(Number(id)))).catch(() => setFollowError('Could not load follow status.')); }, [id]);
-  const toggleFollow = async () => {
-    if (!id || followBusy) return;
-    setFollowBusy(true);
+  const toggleFollow = () => {
+    if (!id) return;
     setFollowing(!following);
     setFollowError('');
-    try {
-      await axios({ method: following ? 'delete' : 'put', url: `${import.meta.env.VITE_API}/feed/follows/companies/${id}`, withCredentials: true });
+    latestSync(`company:${Number(id)}`, following, !following, async follow => {
+      await axios({ method: follow ? 'put' : 'delete', url: `${import.meta.env.VITE_API}/feed/follows/companies/${id}`, withCredentials: true });
       useVentStore.setState({ vents: [], scrollSkip: 0, scrollHasMore: true, scrollLoading: true, scrollLoadinMore: false });
-      setFollowError('');
-    } catch { setFollowing(following); setFollowError('Could not update follow.'); }
-    finally { setFollowBusy(false); }
+      return follow;
+    }, (confirmed, error) => {
+      setFollowing(confirmed);
+      if (error) setFollowError('Could not update follow.');
+    });
   };
   const company = fetchedCompany && String(fetchedCompany.id) === id ? fetchedCompany : cachedCompany;
   const isMnc = company?.type === 'MNC';
@@ -178,7 +179,7 @@ useEffect(() => {
           country={company.country} isRemote={company.isRemote} description={company.description}
           vents_count={company._count?.vents ?? 0} domain={company.domain}
           logoUrl={company.logoUrl}
-          following={following} followBusy={followBusy} onFollowToggle={toggleFollow} followError={followError}
+          following={following} onFollowToggle={toggleFollow} followError={followError}
         />}
         {company && isMultiLocation && <section className="border-b border-gray-800 px-4 py-5 sm:px-5" aria-label="Company locations">
           <div className="flex flex-wrap items-center justify-between gap-2">

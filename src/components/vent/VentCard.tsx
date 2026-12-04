@@ -1,3 +1,4 @@
+import { latestSync } from '../../utils/latestSync';
 import { FaArrowUp, FaArrowDown, FaRegComment, FaTrash } from "react-icons/fa";
 import { RiBuilding2Line } from "react-icons/ri";
 import { MdLocationOn } from "react-icons/md";
@@ -77,26 +78,29 @@ const cleanCountryName = (name: string | undefined) => {
     return 'Could not save your vote. Please try again.';
   };
 
-  const castVote = async (direction: 'upvote' | 'downvote') => {
+  const castVote = (direction: 'upvote' | 'downvote') => {
     const target = direction === 'upvote' ? 'UPVOTE' : 'DOWNVOTE';
-    const asVote = (vote: Vote['vote']) => ({ ventId: String(id), vote: { vent_id: id, user_id, vote } as Vote });
-    try {
-      setDisableSubmitBtn(true);
-      if (user_id) setLocalVote(asVote(myVote === target ? 'NOVOTE' : target));
-      const { data } = await axios.post(`${import.meta.env.VITE_API}/vents/${id}/${direction}`, {}, { withCredentials: true });
-      setLocalVote({ ventId: String(id), vote: data.vote });
+    const wanted: Vote['vote'] = myVote === target ? 'NOVOTE' : target;
+    const show = (vote: Vote['vote']) => {
+      if (user_id) setLocalVote({ ventId: String(id), vote: { vent_id: id, user_id, vote } as Vote });
+    };
+    show(wanted);
+    latestSync<Vote['vote']>(`vote:${user_id}:${id}`, myVote, wanted, async (next, current) => {
+      // The endpoints toggle, so removing a vote means repeating the current one.
+      const path = (next === 'NOVOTE' ? current : next) === 'UPVOTE' ? 'upvote' : 'downvote';
+      const { data } = await axios.post(`${import.meta.env.VITE_API}/vents/${id}/${path}`, {}, { withCredentials: true });
       syncVote(data.vote);
-    } catch (error) {
+      return data.vote.vote;
+    }, (confirmed, error) => {
+      show(confirmed);
+      if (!error) return;
       console.error(error);
-      if (user_id) setLocalVote(asVote(myVote));
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         navigate('/sessionexpired');
         return;
       }
       toast.error(voteErrorMessage(error));
-    } finally {
-      setDisableSubmitBtn(false);
-    }
+    });
   };
 
 const handleDeleteVent =async()=>{
@@ -197,7 +201,7 @@ useEffect(() => {
         <div className={timeline ? isDetailPage ? "flex items-center gap-7" : "flex w-full max-w-sm items-center justify-between gap-3" : "flex items-center gap-6"}>
           {/* UpVote Button */}
             <button
-              onClick={() => { if (!disableSubmitBtn) castVote('upvote'); }}
+              onClick={() => castVote('upvote')}
               aria-label={`Upvote, ${upvote} votes`}
               className={`flex items-center gap-2 transition ${timeline ? 'rounded-full p-1 text-sm' : ''}
                 hover:text-green-400 active:text-green-400 
@@ -209,7 +213,7 @@ useEffect(() => {
 
           {/* Down Vote */}
               <button
-                onClick={() => { if (!disableSubmitBtn) castVote('downvote'); }}
+                onClick={() => castVote('downvote')}
                 aria-label={`Downvote, ${downvote} votes`}
                 className={`flex items-center gap-2 transition ${timeline ? 'rounded-full p-1 text-sm' : ''}
                   hover:text-red-400 active:text-red-400 
